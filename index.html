@@ -1,384 +1,471 @@
 
 <!DOCTYPE html>
 <html lang="th">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport"
-        content="width=device-width, initial-scale=1">
 
-  <title>MCCU1 Smart Patient Scan</title>
+<meta charset="UTF-8">
 
-  <!-- Barcode และ QR Code -->
-  <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<meta name="viewport"
+      content="width=device-width, initial-scale=1">
 
-  <!-- Thai OCR -->
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js"></script>
+<title>MCCU1 Smart Patient Scan V1.1</title>
 
-  <style>
-    * {
-      box-sizing: border-box;
-    }
+<!-- Barcode Reader -->
 
-    body {
-      margin: 0;
-      background: #eef4f7;
-      color: #173346;
-      font: 16px system-ui, sans-serif;
-    }
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
-    main {
-      max-width: 540px;
-      margin: auto;
-      padding: 18px;
-    }
+<!-- OCR Engine -->
 
-    header {
-      background: #123e56;
-      color: white;
-      padding: 22px;
-      border-radius: 18px;
-    }
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js"></script>
 
-    h1 {
-      font-size: 25px;
-      margin: 5px 0;
-    }
+<style>
 
-    small {
-      font-size: 13px;
-    }
+* {
+  box-sizing: border-box;
+}
 
-    section {
-      background: white;
-      padding: 18px;
-      margin-top: 14px;
-      border-radius: 16px;
-    }
+body {
+  margin: 0;
+  background: #eef4f7;
+  color: #173346;
+  font-family: system-ui, sans-serif;
+  font-size: 16px;
+}
 
-    button, .file {
-      display: block;
-      width: 100%;
-      padding: 13px;
-      border: 0;
-      border-radius: 10px;
-      background: #176c86;
-      color: white;
-      font: inherit;
-      text-align: center;
-      margin: 8px 0;
-      cursor: pointer;
-    }
+main {
+  max-width: 580px;
+  margin: auto;
+  padding: 16px;
+}
 
-    button.secondary, .file.secondary {
-      background: #e4edf2;
-      color: #173346;
-    }
+header {
+  background: #123e56;
+  color: white;
+  padding: 22px;
+  border-radius: 18px;
+}
 
-    button:disabled {
-      opacity: 0.45;
-      cursor: default;
-    }
+h1 {
+  font-size: 26px;
+  margin: 5px 0;
+}
 
-    input[type="text"] {
-      width: 100%;
-      font: inherit;
-      padding: 12px;
-      border: 1px solid #a7bac5;
-      border-radius: 8px;
-      margin: 6px 0 14px;
-    }
+h2 {
+  font-size: 19px;
+  margin-top: 0;
+}
 
-    label {
-      font-weight: 600;
-    }
+small {
+  font-size: 13px;
+}
 
-    video, img {
-      width: 100%;
-      max-height: 320px;
-      object-fit: contain;
-      border-radius: 8px;
-    }
+section {
+  background: white;
+  padding: 18px;
+  margin-top: 14px;
+  border-radius: 16px;
+  box-shadow: 0 2px 8px #00000008;
+}
 
-    #status {
-      white-space: pre-wrap;
-      line-height: 1.5;
-    }
+button, .file-button {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 10px;
+  background: #176c86;
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  padding: 13px;
+  margin: 8px 0;
+  text-align: center;
+  cursor: pointer;
+}
 
-    aside {
-      background: #fff4d9;
-      padding: 12px;
-      border-radius: 10px;
-      font-size: 14px;
-    }
+button.secondary, .file-button {
+  background: #e4edf2;
+  color: #173346;
+}
 
-    [hidden] {
-      display: none !important;
-    }
+button.green {
+  background: #188467;
+}
 
-    #reader {
-      position: absolute;
-      left: -10000px;
-      width: 400px;
-    }
+button.outline {
+  background: white;
+  border: 1.5px solid #176c86;
+  color: #176c86;
+}
 
-    summary {
-      cursor: pointer;
-    }
+button:disabled {
+  opacity: .45;
+  cursor: default;
+}
 
-    pre {
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-      font-size: 13px;
-    }
-  </style>
+label {
+  font-weight: 600;
+}
+
+input[type="text"] {
+  width: 100%;
+  border: 1px solid #a9bdc8;
+  border-radius: 10px;
+  padding: 13px;
+  font: inherit;
+  margin: 6px 0 8px;
+}
+
+#hn {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #123e56;
+}
+
+#name {
+  font-size: 21px;
+}
+
+video {
+  display: block;
+  width: 100%;
+  max-height: 350px;
+  border-radius: 10px;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+#cropCanvas {
+  touch-action: none;
+  cursor: crosshair;
+  background: #e4edf2;
+}
+
+.notice {
+  background: #fff4d9;
+  color: #75521b;
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 13px;
+}
+
+.hint {
+  color: #617985;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.status {
+  padding: 12px;
+  border-radius: 10px;
+  background: #edf4f7;
+  white-space: pre-wrap;
+  line-height: 1.6;
+  font-size: 14px;
+}
+
+.source {
+  font-size: 13px;
+  color: #188467;
+  margin-bottom: 14px;
+}
+
+.verify-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 15px 0;
+}
+
+.verify-box input {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+#reader {
+  position: absolute;
+  left: -10000px;
+  width: 500px;
+}
+
+footer {
+  text-align: center;
+  padding: 22px;
+  color: #617985;
+  font-size: 12px;
+}
+
+</style>
+
 </head>
 
 <body>
 
 <main>
 
-  <!-- Header -->
+<header>
 
-  <header>
-    <small>MCCU1 • DIGITAL NURSING</small>
-    <h1>Smart Patient Scan</h1>
-    <small>
-      Prototype V1.0 · Scan • Identify • Verify
-    </small>
-  </header>
+  <small>MCCU1 • DIGITAL NURSING</small>
 
-  <!-- Camera Section -->
+  <h1>Smart Patient Scan</h1>
 
-  <section>
+  <small>
+    V1.1 — Barcode & Thai OCR Optimization
+  </small>
 
-    <aside>
-      สำหรับทดสอบด้วยข้อมูลสมมติเท่านั้น
-      ไม่บันทึกข้อมูลลงฐานข้อมูล
-      ไลบรารีและโมเดล OCR
-      โหลดจากอินเทอร์เน็ต
-    </aside>
+</header>
 
-    <button id="open">
-      เปิดกล้อง
-    </button>
 
-    <video id="video"
-           autoplay
-           playsinline
-           muted
-           hidden>
-    </video>
+<!-- CAMERA SECTION -->
 
-    <button id="snap" hidden>
-      ถ่ายภาพ Sticker ทั้งใบ
-    </button>
+<section>
 
-    <button id="stop"
-            class="secondary"
-            hidden>
-      ปิดกล้อง
-    </button>
+  <div class="notice">
+    สำหรับทดสอบด้วยข้อมูลสมมติเท่านั้น<br>
+    รองรับ Sticker แบบ Barcode<br>
+    ไม่บันทึกข้อมูลลงฐานข้อมูล
+  </div>
 
-    <label class="file secondary" for="file">
-      ถ่ายภาพด้วยกล้องมือถือ / เลือกภาพ
-    </label>
+  <h2 style="margin-top:18px">
+    01 — Scan Patient Sticker
+  </h2>
 
-    <input id="file"
-           type="file"
-           accept="image/*"
-           capture="environment"
-           hidden>
+  <button id="openCamera">
+    📷 เปิดกล้อง
+  </button>
 
-    <img id="preview"
-         alt="ภาพสำหรับตรวจสอบ"
+  <video id="video"
+         autoplay
+         playsinline
+         muted
+         hidden>
+  </video>
+
+  <p id="cameraHint" class="hint" hidden></p>
+
+  <button id="capture" hidden>
+    ถ่ายภาพ
+  </button>
+
+  <button id="stopCamera"
+          class="secondary"
+          hidden>
+    ปิดกล้อง
+  </button>
+
+  <label for="fileInput"
+         class="file-button"
+         id="fileLabel">
+    ถ่ายภาพ / เลือกภาพ Sticker
+  </label>
+
+  <input id="fileInput"
+         type="file"
+         accept="image/*"
+         capture="environment"
          hidden>
 
-    <p id="status"
+  <div id="status"
+       class="status"
        role="status"
        aria-live="polite">
-      พร้อมเริ่มสแกน
-    </p>
+    พร้อมเริ่มสแกน
+  </div>
 
-    <div id="reader" aria-hidden="true"></div>
+  <div id="reader"
+       aria-hidden="true">
+  </div>
 
-  </section>
+</section>
 
-  <!-- Patient Information -->
 
-  <section>
+<!-- SMART CROP SECTION -->
 
-    <h2 style="font-size:18px; margin-top:0">
-      Patient Identification
-    </h2>
+<section id="cropSection" hidden>
 
-    <label for="hn">HN</label>
+  <h2>02 — Smart Crop</h2>
 
-    <input id="hn"
-           type="text"
-           inputmode="numeric"
-           autocomplete="off"
-           placeholder="HN 7 หลัก">
+  <p class="hint" id="cropHint">
+    ใช้นิ้วลากกรอบให้ครอบคลุมเฉพาะชื่อ–นามสกุล
+    รวมสระและวรรณยุกต์
+  </p>
 
-    <label for="name">
-      ชื่อ–นามสกุล
-    </label>
+  <canvas id="cropCanvas"></canvas>
 
-    <input id="name"
-           type="text"
-           autocomplete="off"
-           placeholder="ตรวจสอบและแก้ไขชื่อ">
+  <p class="hint">
+    กรอบสีเขียว = พื้นที่สำหรับอ่านภาษาไทย
+    หากตำแหน่งไม่ตรง ให้ลากกรอบใหม่
+  </p>
 
-    <p id="source" style="font-size:13px"></p>
+  <button id="readName"
+          class="green">
+    อ่านชื่อ–นามสกุลจากกรอบ
+  </button>
 
-    <label style="font-size:14px">
-      <input id="verify" type="checkbox">
+  <button id="autoCrop"
+          class="secondary">
+    คืนค่ากรอบเริ่มต้น
+  </button>
+
+  <canvas id="enhancedCanvas" hidden></canvas>
+
+</section>
+
+
+<!-- PATIENT INFORMATION -->
+
+<section>
+
+  <h2>03 — Patient Identification</h2>
+
+  <label for="hn">
+    Hospital Number (HN)
+  </label>
+
+  <input id="hn"
+         type="text"
+         inputmode="numeric"
+         autocomplete="off"
+         placeholder="HN 7 หลัก">
+
+  <div id="hnSource"
+       class="source">
+    ยังไม่ได้อ่าน HN
+  </div>
+
+  <label for="name">
+    ชื่อ–นามสกุล
+  </label>
+
+  <input id="name"
+         type="text"
+         autocomplete="off"
+         placeholder="ชื่อ–นามสกุลผู้ป่วย">
+
+  <div id="nameSource"
+       class="source">
+    ยังไม่ได้อ่านชื่อ
+  </div>
+
+  <button id="rescanName"
+          class="outline"
+          disabled>
+    📷 สแกนเฉพาะชื่อซ้ำ
+  </button>
+
+  <button id="retryName"
+          class="outline"
+          disabled>
+    อ่านชื่อซ้ำจากภาพเดิม
+  </button>
+
+  <p class="hint">
+    ตรวจสอบชื่อ สระ และวรรณยุกต์ทุกครั้ง
+    สามารถแก้ไขข้อมูลด้วยตนเองได้
+  </p>
+
+  <div class="verify-box">
+
+    <input id="verify"
+           type="checkbox">
+
+    <label for="verify">
       ตรวจสอบ HN และชื่อ–นามสกุล
       กับแหล่งข้อมูลผู้ป่วยที่เชื่อถือได้แล้ว
     </label>
 
-    <button id="confirm" disabled>
-      ยืนยันข้อมูล (ไม่บันทึก)
-    </button>
+  </div>
 
-    <button id="reset" class="secondary">
-      ล้างข้อมูล / เริ่มใหม่
-    </button>
+  <button id="confirm"
+          class="green"
+          disabled>
+    ✓ ยืนยันข้อมูล
+  </button>
 
-    <details>
-      <summary>ผล OCR สำหรับตรวจสอบ</summary>
-      <pre id="raw"></pre>
-    </details>
+  <button id="reset"
+          class="secondary">
+    ล้างข้อมูล / เริ่มใหม่
+  </button>
 
-  </section>
+</section>
+
+<footer>
+
+  Developed by HRD MCCU1<br>
+
+  Smart Patient Scan V1.1<br>
+
+  Scan • Identify • Verify
+
+</footer>
 
 </main>
+
 
 <script>
 
 'use strict';
 
+
+// ========================================
+// 1. Global Variables
+// ========================================
+
 const $ = id => document.getElementById(id);
 
 let stream = null;
-let worker = null;
+
 let scanner = null;
+
+let thaiWorker = null;
+
+let englishWorker = null;
+
 let busy = false;
-let previewUrl = null;
+
+let mode = 'full';
+
+let imageCanvas = null;
+
+let cropRect = null;
+
+let dragStart = null;
 
 
-// =====================================
-// 1. Status และ HN Validation
-// =====================================
+// ========================================
+// 2. Status
+// ========================================
 
 function status(message) {
+
   $('status').textContent = message;
+
 }
+
 
 function validHN(value) {
-  return /^\d{7}$/.test(value);
-}
 
-
-// =====================================
-// 2. Barcode / QR Code Decoder
-// =====================================
-
-function parseCode(raw) {
-
-  let value = String(raw).trim();
-
-  // HN เป็นตัวเลข 7 หลักโดยตรง
-
-  if (validHN(value)) {
-    return value;
-  }
-
-  // รูปแบบ HN: 0001234
-
-  let match = value.match(
-    /^HN\s*:\s*(\d{7})$/i
-  );
-
-  if (match) {
-    return match[1];
-  }
-
-  // รูปแบบ HN: Base64
-
-  match = value.match(
-    /^HN\s*:\s*([A-Za-z0-9+/]+={0,2})$/i
-  );
-
-  if (match) {
-    try {
-
-      const decoded = atob(match[1]);
-
-      if (validHN(decoded)) {
-        return decoded;
-      }
-
-    } catch (error) {
-      return '';
-    }
-  }
-
-  return '';
-}
-
-
-// =====================================
-// 3. Thai OCR Processing
-// =====================================
-
-function parseOCR(text) {
-
-  const lines = text
-    .normalize('NFC')
-    .split(/\r?\n/)
-    .map(line => line.trim())
-    .filter(Boolean);
-
-  let hn = (
-    text.match(
-      /\bHN\s*[:：]?\s*(\d{7})(?!\d)/i
-    ) || []
-  )[1] || '';
-
-  let names = lines
-
-    .map(line => line
-
-      .replace(/^[*•\s]+/, '')
-
-      .replace(
-        /^(?:นาย|นางสาว|นาง|น\.ส\.)\s*/,
-        ''
-      )
-
-      .trim()
-
-    )
-
-    .filter(line =>
-
-      /^[\u0E01-\u0E3A\u0E40-\u0E4E.]+\s+[\u0E01-\u0E3A\u0E40-\u0E4E.]+(?:\s+[\u0E01-\u0E3A\u0E40-\u0E4E.]+)*$/
-
-      .test(line)
-
-    );
-
-  return {
-    hn: hn,
-    name: names[0] || ''
-  };
+  return /^\d{7}$/.test(value.trim());
 
 }
 
 
-// =====================================
-// 4. Verification
-// =====================================
+// ========================================
+// 3. Update Buttons
+// ========================================
 
 function update() {
 
@@ -386,25 +473,83 @@ function update() {
 
     busy ||
 
-    !validHN($('hn').value.trim()) ||
+    !validHN($('hn').value) ||
 
     !$('name').value.trim() ||
 
     !$('verify').checked;
 
+
+  $('rescanName').disabled =
+
+    busy || !validHN($('hn').value);
+
+
+  $('retryName').disabled =
+
+    busy || !imageCanvas;
+
+
+  $('readName').disabled =
+
+    busy || !imageCanvas || !cropRect;
+
 }
 
 
-// =====================================
-// 5. Camera Control
-// =====================================
+// ========================================
+// 4. Lock Screen
+// ========================================
+
+function lock(value) {
+
+  busy = value;
+
+  [
+
+    'openCamera',
+
+    'fileInput',
+
+    'capture',
+
+    'stopCamera',
+
+    'reset',
+
+    'hn',
+
+    'name',
+
+    'verify',
+
+    'autoCrop'
+
+  ].forEach(id => {
+
+    $(id).disabled = value;
+
+  });
+
+  update();
+
+}
+
+
+// ========================================
+// 5. Stop Camera
+// ========================================
 
 function stopCamera() {
 
   if (stream) {
-    stream.getTracks().forEach(
-      track => track.stop()
-    );
+
+    stream.getTracks().forEach(track => {
+
+      track.stop();
+
+    });
+
   }
 
   stream = null;
@@ -412,416 +557,200 @@ function stopCamera() {
   $('video').srcObject = null;
 
   $('video').hidden = true;
-  $('snap').hidden = true;
-  $('stop').hidden = true;
+
+  $('capture').hidden = true;
+
+  $('stopCamera').hidden = true;
+
+  $('cameraHint').hidden = true;
 
 }
 
 
-// =====================================
-// 6. Lock During Processing
-// =====================================
+// ========================================
+// 6. Clear Image
+// ========================================
 
-function lock(value) {
+function clearImage() {
 
-  busy = value;
+  imageCanvas = null;
 
-  $('open').disabled = value;
-  $('file').disabled = value;
-  $('reset').disabled = value;
-  $('hn').disabled = value;
-  $('name').disabled = value;
-  $('verify').disabled = value;
+  cropRect = null;
 
-  update();
+  dragStart = null;
+
+  $('cropCanvas').width = 1;
+
+  $('cropCanvas').height = 1;
+
+  $('enhancedCanvas').width = 1;
+
+  $('enhancedCanvas').height = 1;
+
+  $('cropSection').hidden = true;
 
 }
 
 
-// =====================================
-// 7. Clear Patient Information
-// =====================================
+// ========================================
+// 7. Reset All Patient Information
+// ========================================
 
-function clear() {
+function resetPatient() {
 
   stopCamera();
 
-  if (previewUrl) {
-    URL.revokeObjectURL(previewUrl);
-  }
-
-  previewUrl = null;
-
-  $('preview').removeAttribute('src');
-  $('preview').hidden = true;
+  clearImage();
 
   $('hn').value = '';
+
   $('name').value = '';
 
-  $('raw').textContent = '';
-  $('source').textContent = '';
+  $('hnSource').textContent =
+
+    'ยังไม่ได้อ่าน HN';
+
+  $('nameSource').textContent =
+
+    'ยังไม่ได้อ่านชื่อ';
 
   $('verify').checked = false;
-  $('file').value = '';
+
+  $('fileInput').value = '';
+
+  mode = 'full';
+
+  $('fileLabel').textContent =
+
+    'ถ่ายภาพ / เลือกภาพ Sticker';
 
   update();
 
 }
 
 
-// =====================================
+// ========================================
 // 8. Open Camera
-// =====================================
+// ========================================
 
-$('open').onclick = async () => {
+async function startCamera(scanMode) {
 
   if (busy) return;
 
+  mode = scanMode;
+
   stopCamera();
+
+  if (mode === 'full') {
+
+    resetPatient();
+
+  } else {
+
+    $('verify').checked = false;
+
+    $('fileLabel').textContent =
+
+      'ถ่ายภาพ / เลือกภาพเฉพาะชื่อ';
+
+  }
+
+  lock(true);
 
   try {
 
     if (!navigator.mediaDevices?.getUserMedia) {
 
       throw new Error(
-        'ต้องเปิดผ่าน HTTPS หรือ localhost'
+
+        'กรุณาเปิดผ่าน HTTPS หรือ Safari / Chrome'
+
       );
 
     }
 
     stream = await
+
       navigator.mediaDevices.getUserMedia({
 
         video: {
+
           facingMode: {
+
             ideal: 'environment'
+
           },
 
           width: {
+
             ideal: 1920
+
           },
 
           height: {
+
             ideal: 1080
+
           }
+
         },
 
         audio: false
 
       });
 
+
     $('video').srcObject = stream;
 
     $('video').hidden = false;
-    $('snap').hidden = false;
-    $('stop').hidden = false;
 
-    status(
-      'จัด Sticker ทั้งใบให้อยู่ในภาพ ' +
-      'และถ่ายเมื่อภาพชัดเจน'
-    );
+    $('capture').hidden = false;
+
+    $('stopCamera').hidden = false;
+
+    $('cameraHint').hidden = false;
+
+
+    await $('video').play();
+
+
+    if (mode === 'name') {
+
+      $('cameraHint').textContent =
+
+        'ถ่ายเฉพาะชื่อ–นามสกุลจาก Sticker เดิม ' +
+
+        'ให้ครบทุกตัวอักษร';
+
+      status(
+
+        'โหมดอ่านชื่อซ้ำ — คง HN เดิมไว้'
+
+      );
+
+    } else {
+
+      $('cameraHint').textContent =
+
+        'ถ่าย Sticker แบบ Barcode ทั้งใบ ' +
+
+        'วางให้ตรงและหลีกเลี่ยงแสงสะท้อน';
+
+      status('กล้องพร้อมใช้งาน');
+
+    }
 
   } catch (error) {
 
     stopCamera();
 
     status(
+
       'เปิดกล้องไม่ได้: ' +
+
       error.message +
+
       '\nกรุณาใช้ปุ่มถ่ายภาพ / เลือกภาพแทน'
-    );
-
-  }
-
-};
-
-
-// =====================================
-// 9. Stop Camera
-// =====================================
-
-$('stop').onclick = () => {
-
-  stopCamera();
-
-  status('ปิดกล้องแล้ว');
-
-};
-
-
-// =====================================
-// 10. Capture Sticker Image
-// =====================================
-
-$('snap').onclick = () => {
-
-  const video = $('video');
-
-  if (!video.videoWidth) {
-
-    return status('กล้องยังไม่พร้อม');
-
-  }
-
-  const canvas =
-    document.createElement('canvas');
-
-  canvas.width = video.videoWidth;
-  canvas.height = video.videoHeight;
-
-  canvas.getContext('2d')
-    .drawImage(video, 0, 0);
-
-  stopCamera();
-
-  canvas.toBlob(blob => {
-
-    if (blob) {
-
-      processImage(
-
-        new File(
-          [blob],
-          'capture.jpg',
-          { type: 'image/jpeg' }
-        )
-
-      );
-
-    }
-
-  }, 'image/jpeg', 0.95);
-
-};
-
-
-// =====================================
-// 11. Select Image
-// =====================================
-
-$('file').onchange = () => {
-
-  const file = $('file').files[0];
-
-  if (file) {
-    processImage(file);
-  }
-
-};
-
-
-// =====================================
-// 12. Main Image Processing
-// =====================================
-
-async function processImage(file) {
-
-  if (busy) return;
-
-  clear();
-
-  lock(true);
-
-  previewUrl = URL.createObjectURL(file);
-
-  $('preview').src = previewUrl;
-  $('preview').hidden = false;
-
-  let code = '';
-
-  let ocr = {
-    hn: '',
-    name: ''
-  };
-
-  let notes = [];
-
-  try {
-
-    // อ่าน Barcode / QR Code
-
-    status(
-      'กำลังอ่าน Barcode / QR Code…'
-    );
-
-    try {
-
-      if (!scanner) {
-
-        scanner = new Html5Qrcode(
-          'reader',
-          { verbose: false }
-        );
-
-      }
-
-      const raw =
-        await scanner.scanFile(file, false);
-
-      code = parseCode(raw);
-
-      if (!code) {
-
-        notes.push(
-          'รหัสไม่ตรงรูปแบบ HN ที่รู้จัก'
-        );
-
-      }
-
-    } catch (error) {
-
-      notes.push(
-        'อ่าน Barcode / QR Code ไม่สำเร็จ'
-      );
-
-    } finally {
-
-      try {
-        scanner?.clear();
-      } catch (error) {}
-
-    }
-
-    $('hn').value = code;
-
-
-    // อ่านชื่อภาษาไทยด้วย OCR
-
-    status(
-      'กำลังอ่านชื่อภาษาไทย… ' +
-      'ครั้งแรกอาจต้องโหลดโมเดล'
-    );
-
-    try {
-
-      if (!worker) {
-
-        worker =
-          await Tesseract.createWorker(
-
-            'tha+eng',
-
-            1,
-
-            {
-              logger: message => {
-
-                if (
-                  message.status ===
-                  'recognizing text'
-                ) {
-
-                  status(
-                    'กำลังอ่าน OCR ' +
-                    Math.round(
-                      message.progress * 100
-                    ) +
-                    '%'
-                  );
-
-                }
-
-              }
-            }
-
-          );
-
-      }
-
-      await worker.setParameters({
-
-        tessedit_pageseg_mode: '11'
-
-      });
-
-      const result =
-        await worker.recognize(file);
-
-      $('raw').textContent =
-        result.data.text;
-
-      ocr = parseOCR(
-        result.data.text
-      );
-
-      $('name').value = ocr.name;
-
-
-      // หากอ่านรหัสไม่ได้ ให้ใช้ OCR
-
-      if (!code) {
-
-        $('hn').value = ocr.hn;
-
-      }
-
-
-      // ตรวจสอบ HN ที่อ่านได้จาก 2 วิธี
-
-      if (
-        code &&
-        ocr.hn &&
-        code !== ocr.hn
-      ) {
-
-        notes.push(
-          'คำเตือน: HN จากรหัสและ OCR ' +
-          'ไม่ตรงกัน ต้องตรวจสอบ'
-        );
-
-      }
-
-    } catch (error) {
-
-      notes.push(
-        'OCR ไม่สำเร็จ กรุณากรอกชื่อเอง'
-      );
-
-      if (worker) {
-
-        try {
-          await worker.terminate();
-        } catch (error) {}
-
-        worker = null;
-
-      }
-
-    }
-
-
-    // แสดงแหล่งที่มาของข้อมูล
-
-    $('source').textContent =
-
-      'HN: ' +
-
-      (
-        code
-          ? 'Barcode / QR'
-          : ocr.hn
-            ? 'OCR (ต้องตรวจสอบ)'
-            : 'กรอกเอง'
-      ) +
-
-      ' · ชื่อ: ' +
-
-      (
-        ocr.name
-          ? 'OCR (ต้องตรวจสอบ)'
-          : 'กรอกเอง'
-      );
-
-
-    status(
-
-      (
-        notes.length
-          ? notes.join('\n') + '\n'
-          : ''
-      ) +
-
-      'กรุณาตรวจสอบข้อมูลทั้งสองช่องก่อนยืนยัน'
 
     );
 
@@ -834,72 +763,1475 @@ async function processImage(file) {
 }
 
 
-// =====================================
-// 13. Manual Correction
-// =====================================
+// ========================================
+// 9. Decode Barcode Only
+// ========================================
 
-for (const id of ['hn', 'name']) {
+function parseBarcode(raw) {
 
-  $(id).oninput = () => {
+  const value = String(raw).trim();
 
-    $('verify').checked = false;
+  // รับเฉพาะ HN ตัวเลข 7 หลัก
 
-    update();
+  if (validHN(value)) {
+
+    return value;
+
+  }
+
+  // รองรับ HN: 0001234
+
+  const match = value.match(
+
+    /^HN\s*:\s*(\d{7})$/i
+
+  );
+
+  return match ? match[1] : '';
+
+}
+
+
+async function readBarcode(file) {
+
+  if (!scanner) {
+
+    const formats =
+
+      Html5QrcodeSupportedFormats;
+
+    scanner = new Html5Qrcode(
+
+      'reader',
+
+      {
+
+        formatsToSupport: [
+
+          formats.CODE_128,
+
+          formats.CODE_39,
+
+          formats.CODE_93,
+
+          formats.CODABAR,
+
+          formats.ITF,
+
+          formats.EAN_13,
+
+          formats.EAN_8,
+
+          formats.UPC_A,
+
+          formats.UPC_E
+
+        ],
+
+        verbose: false
+
+      }
+
+    );
+
+  }
+
+  try {
+
+    const raw = await scanner.scanFile(
+
+      file,
+
+      false
+
+    );
+
+    return parseBarcode(raw);
+
+  } finally {
+
+    try {
+
+      scanner.clear();
+
+    } catch (error) {}
+
+  }
+
+}
+
+
+// ========================================
+// 10. Load Image into Canvas
+// ========================================
+
+async function loadImage(file) {
+
+  const url = URL.createObjectURL(file);
+
+  try {
+
+    const img = new Image();
+
+    img.src = url;
+
+    await new Promise((resolve, reject) => {
+
+      img.onload = resolve;
+
+      img.onerror = reject;
+
+    });
+
+    const canvas =
+
+      document.createElement('canvas');
+
+    const maxSize = 2400;
+
+    const scale = Math.min(
+
+      1,
+
+      maxSize /
+
+      Math.max(
+
+        img.naturalWidth,
+
+        img.naturalHeight
+
+      )
+
+    );
+
+    canvas.width = Math.round(
+
+      img.naturalWidth * scale
+
+    );
+
+    canvas.height = Math.round(
+
+      img.naturalHeight * scale
+
+    );
+
+    canvas.getContext('2d').drawImage(
+
+      img,
+
+      0,
+
+      0,
+
+      canvas.width,
+
+      canvas.height
+
+    );
+
+    return canvas;
+
+  } finally {
+
+    URL.revokeObjectURL(url);
+
+  }
+
+}
+
+
+// ========================================
+// 11. English OCR for HN
+// ========================================
+
+async function readPrintedHN(canvas) {
+
+  if (!englishWorker) {
+
+    englishWorker =
+
+      await Tesseract.createWorker(
+
+        'eng',
+
+        1
+
+      );
+
+  }
+
+  await englishWorker.setParameters({
+
+    tessedit_pageseg_mode: '11'
+
+  });
+
+  const result =
+
+    await englishWorker.recognize(canvas);
+
+  const text = result.data.text;
+
+  // ต้องพบคำว่า HN ก่อนตัวเลข
+  // ป้องกันการอ่านเลขอื่นเป็น HN
+
+  const match = text.match(
+
+    /\bHN\s*[:：]?\s*(\d{7})(?!\d)/i
+
+  );
+
+  return match ? match[1] : '';
+
+}
+
+
+// ========================================
+// 12. Smart Crop — Default Position
+// ========================================
+
+function setDefaultCrop() {
+
+  if (!imageCanvas) return;
+
+  const w = imageCanvas.width;
+
+  const h = imageCanvas.height;
+
+  if (mode === 'name') {
+
+    cropRect = {
+
+      x: Math.round(w * .04),
+
+      y: Math.round(h * .15),
+
+      w: Math.round(w * .92),
+
+      h: Math.round(h * .70)
+
+    };
+
+  } else {
+
+    // จุดเริ่มต้นสำหรับ Sticker แบบที่ 1
+    // ผู้ใช้สามารถลากกรอบใหม่ได้
+
+    cropRect = {
+
+      x: Math.round(w * .12),
+
+      y: Math.round(h * .22),
+
+      w: Math.round(w * .76),
+
+      h: Math.round(h * .22)
+
+    };
+
+  }
+
+  drawCrop();
+
+}
+
+
+// ========================================
+// 13. Display Crop Rectangle
+// ========================================
+
+function drawCrop() {
+
+  if (!imageCanvas) return;
+
+  const canvas = $('cropCanvas');
+
+  canvas.width = imageCanvas.width;
+
+  canvas.height = imageCanvas.height;
+
+  const ctx = canvas.getContext('2d');
+
+  ctx.drawImage(imageCanvas, 0, 0);
+
+  if (cropRect) {
+
+    ctx.fillStyle = 'rgba(0, 150, 100, 0.10)';
+
+    ctx.fillRect(
+
+      cropRect.x,
+
+      cropRect.y,
+
+      cropRect.w,
+
+      cropRect.h
+
+    );
+
+    ctx.strokeStyle = '#00ad72';
+
+    ctx.lineWidth = Math.max(
+
+      3,
+
+      canvas.width / 180
+
+    );
+
+    ctx.strokeRect(
+
+      cropRect.x,
+
+      cropRect.y,
+
+      cropRect.w,
+
+      cropRect.h
+
+    );
+
+  }
+
+  update();
+
+}
+
+
+// ========================================
+// 14. Touch / Mouse Crop Selection
+// ========================================
+
+function getPoint(event) {
+
+  const canvas = $('cropCanvas');
+
+  const rect =
+
+    canvas.getBoundingClientRect();
+
+  return {
+
+    x: Math.max(
+
+      0,
+
+      Math.min(
+
+        canvas.width,
+
+        (event.clientX - rect.left) *
+
+        canvas.width / rect.width
+
+      )
+
+    ),
+
+    y: Math.max(
+
+      0,
+
+      Math.min(
+
+        canvas.height,
+
+        (event.clientY - rect.top) *
+
+        canvas.height / rect.height
+
+      )
+
+    )
 
   };
 
 }
 
-$('verify').onchange = update;
+
+$('cropCanvas').addEventListener(
+
+  'pointerdown',
+
+  event => {
+
+    if (busy || !imageCanvas) return;
+
+    event.preventDefault();
+
+    $('cropCanvas').setPointerCapture(
+
+      event.pointerId
+
+    );
+
+    dragStart = getPoint(event);
+
+  }
+
+);
 
 
-// =====================================
-// 14. Confirm Patient Information
-// =====================================
+$('cropCanvas').addEventListener(
 
-$('confirm').onclick = () => {
+  'pointermove',
 
-  if (!$('confirm').disabled) {
+  event => {
+
+    if (!dragStart || busy) return;
+
+    const p = getPoint(event);
+
+    cropRect = {
+
+      x: Math.round(
+
+        Math.min(dragStart.x, p.x)
+
+      ),
+
+      y: Math.round(
+
+        Math.min(dragStart.y, p.y)
+
+      ),
+
+      w: Math.round(
+
+        Math.abs(p.x - dragStart.x)
+
+      ),
+
+      h: Math.round(
+
+        Math.abs(p.y - dragStart.y)
+
+      )
+
+    };
+
+    $('verify').checked = false;
+
+    drawCrop();
+
+  }
+
+);
+
+
+$('cropCanvas').addEventListener(
+
+  'pointerup',
+
+  () => {
+
+    dragStart = null;
+
+    if (
+
+      cropRect &&
+
+      (cropRect.w < 15 || cropRect.h < 10)
+
+    ) {
+
+      setDefaultCrop();
+
+    }
+
+  }
+
+);
+
+
+$('cropCanvas').addEventListener(
+
+  'pointercancel',
+
+  () => {
+
+    dragStart = null;
+
+  }
+
+);
+
+
+// ========================================
+// 15. Image Enhancement for Thai OCR
+// ========================================
+
+function makeNameImage(enhance) {
+
+  if (!imageCanvas || !cropRect) {
+
+    throw new Error('กรุณาเลือกกรอบชื่อ');
+
+  }
+
+  const rect = cropRect;
+
+  if (rect.w < 15 || rect.h < 10) {
+
+    throw new Error('กรอบชื่อมีขนาดเล็กเกินไป');
+
+  }
+
+  // ขยายภาพโดยรักษาสัดส่วน
+  // จำกัดขนาดเพื่อให้เหมาะกับมือถือ
+
+  const scale = Math.min(
+
+    3,
+
+    2400 / rect.w,
+
+    1000 / rect.h
+
+  );
+
+  const padding = 24;
+
+  const canvas =
+
+    document.createElement('canvas');
+
+  canvas.width =
+
+    Math.ceil(rect.w * scale) +
+
+    padding * 2;
+
+  canvas.height =
+
+    Math.ceil(rect.h * scale) +
+
+    padding * 2;
+
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = '#ffffff';
+
+  ctx.fillRect(
+
+    0, 0,
+
+    canvas.width,
+
+    canvas.height
+
+  );
+
+  ctx.imageSmoothingEnabled = true;
+
+  ctx.imageSmoothingQuality = 'high';
+
+  ctx.drawImage(
+
+    imageCanvas,
+
+    rect.x,
+
+    rect.y,
+
+    rect.w,
+
+    rect.h,
+
+    padding,
+
+    padding,
+
+    rect.w * scale,
+
+    rect.h * scale
+
+  );
+
+
+  const data = ctx.getImageData(
+
+    0, 0,
+
+    canvas.width,
+
+    canvas.height
+
+  );
+
+  for (
+
+    let i = 0;
+
+    i < data.data.length;
+
+    i += 4
+
+  ) {
+
+    let gray =
+
+      data.data[i] * .299 +
+
+      data.data[i + 1] * .587 +
+
+      data.data[i + 2] * .114;
+
+    // เพิ่ม Contrast แบบไม่ตัดสระ
+    // และวรรณยุกต์ด้วย Threshold รุนแรง
+
+    if (enhance) {
+
+      gray =
+
+        (gray - 128) * 1.4 + 128;
+
+    }
+
+    gray = Math.max(
+
+      0,
+
+      Math.min(255, gray)
+
+    );
+
+    data.data[i] = gray;
+
+    data.data[i + 1] = gray;
+
+    data.data[i + 2] = gray;
+
+  }
+
+  ctx.putImageData(data, 0, 0);
+
+  return canvas;
+
+}
+
+
+// ========================================
+// 16. Thai Name Validation
+// ========================================
+
+function cleanThaiName(raw) {
+
+  let text = String(raw)
+
+    .normalize('NFC')
+
+    .replace(/[\r\n]+/g, ' ')
+
+    .replace(/\s+/g, ' ')
+
+    .replace(/^[*•| ]+/, '')
+
+    .trim();
+
+  // ไม่เดาชื่อและไม่แก้ด้วยพจนานุกรม
+  // ไม่ตัดคำนำหน้าชื่อโดยอัตโนมัติ
+
+  if (!/[\u0E01-\u0E4E]/.test(text)) {
+
+    return '';
+
+  }
+
+  return text;
+
+}
+
+
+function plausibleName(value) {
+
+  return (
+
+    /^[\u0E01-\u0E3A\u0E40-\u0E4E.\s]+$/
+
+    .test(value) &&
+
+    value.trim().split(/\s+/).length >= 2
+
+  );
+
+}
+
+
+// ========================================
+// 17. Thai OCR — Single Line
+// ========================================
+
+async function getThaiWorker() {
+
+  if (!thaiWorker) {
+
+    thaiWorker =
+
+      await Tesseract.createWorker(
+
+        'tha',
+
+        1,
+
+        {
+
+          logger: message => {
+
+            if (
+
+              message.status ===
+
+              'recognizing text'
+
+            ) {
+
+              status(
+
+                'กำลังอ่านชื่อภาษาไทย ' +
+
+                Math.round(
+
+                  message.progress * 100
+
+                ) +
+
+                '%'
+
+              );
+
+            }
+
+          }
+
+        }
+
+      );
+
+  }
+
+  await thaiWorker.setParameters({
+
+    tessedit_pageseg_mode: '7',
+
+    preserve_interword_spaces: '1'
+
+  });
+
+  return thaiWorker;
+
+}
+
+
+async function readThaiName() {
+
+  if (!imageCanvas || !cropRect) return;
+
+  $('verify').checked = false;
+
+  $('name').value = '';
+
+  $('nameSource').textContent =
+
+    'กำลังอ่านชื่อ...';
+
+  status(
+
+    'กำลังปรับภาพและอ่านภาษาไทย ' +
+
+    'ครั้งแรกอาจต้องโหลดโมเดล OCR'
+
+  );
+
+  const worker = await getThaiWorker();
+
+
+  // รอบที่ 1 : ภาพ Grayscale + Contrast
+
+  const enhanced = makeNameImage(true);
+
+  const first =
+
+    await worker.recognize(enhanced);
+
+  const firstName = cleanThaiName(
+
+    first.data.text
+
+  );
+
+
+  let best = {
+
+    name: firstName,
+
+    confidence: first.data.confidence || 0
+
+  };
+
+
+  // รอบที่ 2 : ใช้ภาพ Grayscale ปกติ
+  // เมื่อผลรอบแรกมีความมั่นใจต่ำ
+
+  if (
+
+    best.confidence < 85 ||
+
+    !plausibleName(best.name)
+
+  ) {
+
+    const normal = makeNameImage(false);
+
+    const second =
+
+      await worker.recognize(normal);
+
+    const secondName = cleanThaiName(
+
+      second.data.text
+
+    );
+
+    const candidate = {
+
+      name: secondName,
+
+      confidence:
+
+        second.data.confidence || 0
+
+    };
+
+    if (
+
+      (
+
+        plausibleName(candidate.name) &&
+
+        !plausibleName(best.name)
+
+      ) ||
+
+      (
+
+        plausibleName(candidate.name) ===
+
+        plausibleName(best.name) &&
+
+        candidate.confidence >
+
+        best.confidence
+
+      )
+
+    ) {
+
+      best = candidate;
+
+    }
+
+  }
+
+
+  $('name').value = best.name;
+
+
+  if (!best.name) {
+
+    $('nameSource').textContent =
+
+      'อ่านชื่อไม่สำเร็จ';
 
     status(
-      'ยืนยันข้อมูลแล้ว — ' +
-      'ต้นแบบนี้ไม่ได้บันทึกข้อมูล'
+
+      'กรุณาปรับกรอบชื่อ อ่านซ้ำ ' +
+
+      'หรือกรอกชื่อด้วยตนเอง'
+
+    );
+
+    return;
+
+  }
+
+
+  $('nameSource').textContent =
+
+    'Thai OCR • Confidence ' +
+
+    Math.round(best.confidence) +
+
+    '% (ไม่ใช่อัตราความถูกต้อง)';
+
+
+  if (
+
+    best.confidence < 85 ||
+
+    !plausibleName(best.name)
+
+  ) {
+
+    status(
+
+      '⚠️ ผลอ่านชื่อมีความไม่แน่นอน\n' +
+
+      'กรุณาตรวจสอบสระ วรรณยุกต์ ' +
+
+      'และชื่อ–นามสกุลอย่างละเอียด'
+
+    );
+
+  } else {
+
+    status(
+
+      'อ่านชื่อเสร็จแล้ว\n' +
+
+      'กรุณาตรวจสอบ HN และชื่อ–นามสกุล ' +
+
+      'ก่อนยืนยันทุกครั้ง'
+
     );
 
   }
 
-};
+}
 
 
-// =====================================
-// 15. Reset
-// =====================================
+// ========================================
+// 18. Process Full Sticker
+// ========================================
 
-$('reset').onclick = () => {
+async function processImage(file) {
 
-  clear();
+  if (busy) return;
 
-  status('ล้างข้อมูลแล้ว');
+  stopCamera();
 
-};
+  lock(true);
+
+  $('verify').checked = false;
+
+  clearImage();
+
+  if (mode === 'full') {
+
+    $('hn').value = '';
+
+    $('hnSource').textContent =
+
+      'กำลังอ่าน HN...';
+
+  }
+
+  $('name').value = '';
+
+  $('nameSource').textContent =
+
+    'ยังไม่ได้อ่านชื่อ';
+
+  try {
+
+    imageCanvas = await loadImage(file);
 
 
-window.addEventListener(
-  'pagehide',
-  () => {
+    if (mode === 'full') {
+
+      let barcodeHN = '';
+
+      let printedHN = '';
+
+
+      status('กำลังอ่าน Barcode...');
+
+      try {
+
+        barcodeHN =
+
+          await readBarcode(file);
+
+      } catch (error) {}
+
+
+      if (barcodeHN) {
+
+        $('hn').value = barcodeHN;
+
+        $('hnSource').textContent =
+
+          'อ่านจาก Barcode — ต้องตรวจสอบ';
+
+      } else {
+
+        status(
+
+          'อ่าน Barcode ไม่สำเร็จ ' +
+
+          'กำลังอ่าน HN จากข้อความ'
+
+        );
+
+        try {
+
+          printedHN =
+
+            await readPrintedHN(imageCanvas);
+
+        } catch (error) {}
+
+
+        $('hn').value = printedHN;
+
+        $('hnSource').textContent =
+
+          printedHN
+
+          ? 'อ่าน HN จาก OCR — ต้องตรวจสอบ'
+
+          : 'กรุณากรอก HN ด้วยตนเอง';
+
+      }
+
+    }
+
+
+    // แสดงกรอบชื่อให้ผู้ใช้ตรวจสอบ
+    // ก่อนเริ่ม Thai OCR
+
+    $('cropSection').hidden = false;
+
+    setDefaultCrop();
+
+
+    if (mode === 'full') {
+
+      status(
+
+        'อ่าน HN เสร็จแล้ว\n' +
+
+        'ตรวจสอบ HN และลากกรอบสีเขียว ' +
+
+        'ให้ครอบคลุมเฉพาะชื่อ–นามสกุล ' +
+
+        'จากนั้นกดอ่านชื่อ'
+
+      );
+
+    } else {
+
+      status(
+
+        'คง HN เดิมไว้\n' +
+
+        'ตรวจสอบว่าภาพเป็น Sticker ของผู้ป่วยรายเดิม ' +
+
+        'แล้วเลือกกรอบและกดอ่านชื่อ'
+
+      );
+
+    }
+
+
+    $('cropSection').scrollIntoView({
+
+      behavior: 'smooth',
+
+      block: 'start'
+
+    });
+
+
+  } catch (error) {
+
+    status(
+
+      'ไม่สามารถประมวลผลภาพได้\n' +
+
+      'กรุณาถ่ายภาพใหม่หรือกรอกข้อมูลเอง'
+
+    );
+
+  } finally {
+
+    lock(false);
+
+    $('fileInput').value = '';
+
+  }
+
+}
+
+
+// ========================================
+// 19. Camera Capture
+// ========================================
+
+$('capture').onclick = async () => {
+
+  if (busy) return;
+
+  const video = $('video');
+
+  if (!video.videoWidth) {
+
+    status('กล้องยังไม่พร้อม');
+
+    return;
+
+  }
+
+  lock(true);
+
+  try {
+
+    const canvas =
+
+      document.createElement('canvas');
+
+    canvas.width = video.videoWidth;
+
+    canvas.height = video.videoHeight;
+
+    canvas.getContext('2d').drawImage(
+
+      video, 0, 0
+
+    );
 
     stopCamera();
 
-    if (previewUrl) {
-      URL.revokeObjectURL(previewUrl);
+    const blob = await new Promise(
+
+      resolve =>
+
+        canvas.toBlob(
+
+          resolve,
+
+          'image/jpeg',
+
+          .98
+
+        )
+
+    );
+
+    if (!blob) {
+
+      throw new Error('Capture failed');
+
     }
 
+    const file = new File(
+
+      [blob],
+
+      'sticker.jpg',
+
+      {type: 'image/jpeg'}
+
+    );
+
+    lock(false);
+
+    await processImage(file);
+
+  } catch (error) {
+
+    lock(false);
+
+    status('ถ่ายภาพไม่สำเร็จ กรุณาลองใหม่');
+
   }
+
+};
+
+
+// ========================================
+// 20. Open Camera Events
+// ========================================
+
+$('openCamera').onclick = () => {
+
+  startCamera('full');
+
+};
+
+
+$('stopCamera').onclick = () => {
+
+  stopCamera();
+
+  status('ปิดกล้องแล้ว');
+
+};
+
+
+$('fileInput').onchange = () => {
+
+  const file = $('fileInput').files[0];
+
+  if (file) {
+
+    processImage(file);
+
+  }
+
+};
+
+
+// ========================================
+// 21. Rescan Name Only
+// ========================================
+
+$('rescanName').onclick = () => {
+
+  if (!validHN($('hn').value)) {
+
+    status('กรุณาตรวจสอบ HN ก่อน');
+
+    return;
+
+  }
+
+  const confirmed = window.confirm(
+
+    'ยืนยันว่าเป็นการอ่านชื่อจาก Sticker ' +
+
+    'ของผู้ป่วยรายเดิมเท่านั้น'
+
+  );
+
+  if (!confirmed) return;
+
+  startCamera('name');
+
+};
+
+
+// ========================================
+// 22. Read Name from Selected Crop
+// ========================================
+
+async function handleReadName() {
+
+  if (busy || !imageCanvas) return;
+
+  lock(true);
+
+  try {
+
+    await readThaiName();
+
+    $('name').scrollIntoView({
+
+      behavior: 'smooth',
+
+      block: 'center'
+
+    });
+
+  } catch (error) {
+
+    status(
+
+      'OCR ภาษาไทยไม่สำเร็จ ' +
+
+      'กรุณาลองอีกครั้งหรือกรอกชื่อเอง'
+
+    );
+
+    $('nameSource').textContent =
+
+      'OCR ไม่สำเร็จ';
+
+    if (thaiWorker) {
+
+      try {
+
+        await thaiWorker.terminate();
+
+      } catch (error) {}
+
+      thaiWorker = null;
+
+    }
+
+  } finally {
+
+    lock(false);
+
+  }
+
+}
+
+
+$('readName').onclick = handleReadName;
+
+
+// ========================================
+// 23. Retry Name from Existing Image
+// ========================================
+
+$('retryName').onclick = () => {
+
+  if (!imageCanvas || busy) return;
+
+  $('verify').checked = false;
+
+  $('cropSection').hidden = false;
+
+  $('cropSection').scrollIntoView({
+
+    behavior: 'smooth',
+
+    block: 'start'
+
+  });
+
+  status(
+
+    'ลากกรอบชื่อใหม่ให้ครบทุกตัวอักษร ' +
+
+    'แล้วกดอ่านชื่อ–นามสกุลจากกรอบ'
+
+  );
+
+  update();
+
+};
+
+
+$('autoCrop').onclick = () => {
+
+  if (busy) return;
+
+  $('verify').checked = false;
+
+  setDefaultCrop();
+
+};
+
+
+// ========================================
+// 24. Manual Correction
+// ========================================
+
+$('hn').oninput = () => {
+
+  $('verify').checked = false;
+
+  $('hnSource').textContent =
+
+    'มีการกรอกหรือแก้ไข HN ด้วยตนเอง';
+
+  update();
+
+};
+
+
+$('name').oninput = () => {
+
+  $('verify').checked = false;
+
+  $('nameSource').textContent =
+
+    'มีการกรอกหรือแก้ไขชื่อด้วยตนเอง';
+
+  update();
+
+};
+
+
+$('verify').onchange = update;
+
+
+// ========================================
+// 25. Confirm Patient Information
+// ========================================
+
+$('confirm').onclick = () => {
+
+  if ($('confirm').disabled) return;
+
+  stopCamera();
+
+  clearImage();
+
+  $('fileInput').value = '';
+
+  mode = 'full';
+
+  $('fileLabel').textContent =
+
+    'ถ่ายภาพ / เลือกภาพ Sticker';
+
+  status(
+
+    '✓ ยืนยันข้อมูลแล้ว\n' +
+
+    'HN และชื่อ–นามสกุลผ่านการตรวจสอบ ' +
+
+    'โดยผู้ใช้งาน\n' +
+
+    'ต้นแบบนี้ยังไม่ได้บันทึกข้อมูล'
+
+  );
+
+  update();
+
+};
+
+
+// ========================================
+// 26. Reset
+// ========================================
+
+$('reset').onclick = () => {
+
+  if (busy) return;
+
+  resetPatient();
+
+  status(
+
+    'ล้างข้อมูลแล้ว พร้อมสแกนรายถัดไป'
+
+  );
+
+};
+
+
+// ========================================
+// 27. Privacy Cleanup
+// ========================================
+
+window.addEventListener(
+
+  'pagehide',
+
+  () => {
+
+    resetPatient();
+
+  }
+
 );
+
+
+// ========================================
+// 28. Initialize
+// ========================================
 
 update();
 
 </script>
 
 </body>
+
 </html>
